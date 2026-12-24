@@ -1,0 +1,140 @@
+[
+  {
+    "id": "encoded-powershell", "severity": "Medium", "technique": "T1059.001", "scope": ["command", "service", "task"],
+    "title": "PowerShell started with an encoded command",
+    "pattern": "\\b(powershell|pwsh)(\\.exe)?\\b.*\\s[-/]e[ncodemat]*\\s+[\"']?[A-Za-z0-9+/=]{20,}",
+    "benign": "Management agents (SCCM, Intune, Ansible) also use encoded commands. Read the decoded text."
+  },
+  {
+    "id": "download-and-run", "severity": "High", "technique": "T1105", "scope": ["command", "script", "service", "task"],
+    "title": "Script downloaded and run directly",
+    "pattern": "(download(string|file|data)|invoke-(webrequest|restmethod)|\\biwr\\b|\\birm\\b|net\\.webclient).{0,400}(\\biex\\b|invoke-expression)|(\\biex\\b|invoke-expression).{0,400}(download(string|file|data)|invoke-(webrequest|restmethod)|\\biwr\\b|\\birm\\b|net\\.webclient)",
+    "benign": "Some software installers (Chocolatey, Scoop) work this way. Check the address."
+  },
+  {
+    "id": "amsi-tamper", "severity": "High", "technique": "T1562.001", "scope": ["command", "script"],
+    "title": "Possible attempt to disable script scanning (AMSI)",
+    "pattern": "amsi(utils|init\\w*failed|scan\\w*buffer)",
+    "benign": "Security products and research scripts can contain these names."
+  },
+  {
+    "id": "backup-destruction", "severity": "Critical", "technique": "T1490", "scope": ["command", "script", "service", "task"],
+    "title": "Backups or recovery options deleted",
+    "pattern": "vssadmin(\\.exe)?\\s.{0,40}(delete\\s+shadows|resize\\s+shadowstorage)|wmic(\\.exe)?\\s.{0,40}shadowcopy.{0,40}delete|win32_shadowcopy.{0,120}(\\.delete\\(|remove-(wmi|cim))|wbadmin(\\.exe)?\\s+delete\\s+(catalog|systemstatebackup|backup)|bcdedit(\\.exe)?\\s.{0,60}(recoveryenabled\\s+no|ignoreallfailures)",
+    "benign": "Rare in normal work. Some backup tools manage their own shadow copies."
+  },
+  {
+    "id": "log-clearing-command", "severity": "High", "technique": "T1070.001", "scope": ["command", "script", "service", "task"],
+    "title": "Command that clears event logs",
+    "pattern": "wevtutil(\\.exe)?\\s+(cl|clear-log)\\s|\\bclear-eventlog\\s+-?\\w|\\.clearlog\\(",
+    "benign": "Test machines and image preparation."
+  },
+  {
+    "id": "lsass-access", "severity": "Critical", "technique": "T1003.001", "scope": ["command", "script", "service", "task"],
+    "title": "Possible theft of passwords from memory (LSASS)",
+    "pattern": "comsvcs(\\.dll)?\\W.{0,40}(minidump|#\\+?0*24)|(procdump\\w*|createdump|rdrleakdiag)(\\.exe)?\\s.{0,80}lsass|\\b(sekurlsa|lsadump)::",
+    "benign": "Support staff rarely dump LSASS. Confirm with them before closing."
+  },
+  {
+    "id": "registry-hive-copy", "severity": "High", "technique": "T1003.002", "scope": ["command", "script", "service", "task"],
+    "title": "Password registry hives saved to a file",
+    "pattern": "\\breg(\\.exe)?\\s+(save|export)\\s+[\"']?(hklm|hkey_local_machine)\\\\(sam|security|system)\\b(?!\\\\)",
+    "benign": "Backup scripts and forensic collection."
+  },
+  {
+    "id": "domain-database-copy", "severity": "Critical", "technique": "T1003.003", "scope": ["command", "script", "service", "task"],
+    "title": "Possible copy of the Active Directory database",
+    "pattern": "ntdsutil(\\.exe)?\\s.{0,120}\\bifm\\b|(esentutl|copy|xcopy|robocopy|copy-item)\\b.{0,200}ntds\\.dit",
+    "benign": "Creating installation media for a new domain controller."
+  },
+  {
+    "id": "certutil-abuse", "severity": "High", "technique": "T1105", "scope": ["command", "script", "service", "task"],
+    "title": "Certutil used to download or decode a file",
+    "pattern": "certutil(\\.exe)?\\s.{0,80}[-/](urlcache|verifyctl|decode|decodehex)\\b",
+    "benign": "Certificate administrators sometimes use these options."
+  },
+  {
+    "id": "bits-download", "severity": "Medium", "technique": "T1197", "scope": ["command", "service", "task"],
+    "title": "File transfer started with BITSAdmin",
+    "pattern": "bitsadmin(\\.exe)?\\s.{0,120}[-/](transfer|addfile|setnotifycmdline)\\b",
+    "benign": "Old software updaters."
+  },
+  {
+    "id": "mshta-remote", "severity": "High", "technique": "T1218.005", "scope": ["command", "service", "task"],
+    "title": "Mshta running remote or inline script",
+    "pattern": "mshta(\\.exe)?[\"']?\\s.{0,40}(https?:|javascript:|vbscript:)",
+    "benign": "Very few legitimate uses today."
+  },
+  {
+    "id": "regsvr32-remote", "severity": "High", "technique": "T1218.010", "scope": ["command", "service", "task"],
+    "title": "Regsvr32 loading a script or a remote file",
+    "pattern": "regsvr32(\\.exe)?[\"']?\\s.{0,80}([-/]i:\\s*[\"']?https?:|scrobj)",
+    "benign": "Very few legitimate uses."
+  },
+  {
+    "id": "rundll32-unusual", "severity": "Medium", "technique": "T1218.011", "scope": ["command", "service", "task"],
+    "title": "Rundll32 running script or a file from a user folder",
+    "pattern": "rundll32(\\.exe)?[\"']?\\s.{0,200}(javascript:|\\\\(temp|appdata|programdata|users\\\\public)\\\\)",
+    "benign": "Some printer and graphics drivers start from ProgramData."
+  },
+  {
+    "id": "defender-tamper", "severity": "High", "technique": "T1562.001", "scope": ["command", "script", "service", "task"],
+    "title": "Command that weakens Microsoft Defender",
+    "pattern": "\\b(set|add)-mppreference\\s.{0,200}-(disable\\w+\\s+(\\$?true|1)|exclusion\\w+\\s+\\S)|\\b(sc|net)(\\.exe)?\\s+(stop|delete)\\s+windefend",
+    "benign": "Installing another antivirus, or exclusions requested by a software vendor."
+  },
+  {
+    "id": "firewall-off", "severity": "Medium", "technique": "T1562.004", "scope": ["command", "script", "service", "task"],
+    "title": "Windows firewall turned off",
+    "pattern": "netsh(\\.exe)?\\s+(advfirewall|firewall)\\s.{0,60}(state\\s+off|opmode.{0,20}disable)|set-netfirewallprofile\\s.{0,100}-enabled\\s+(\\$?false|0)",
+    "benign": "Troubleshooting. Check that it was turned on again."
+  },
+  {
+    "id": "admin-added-by-command", "severity": "High", "technique": "T1098", "scope": ["command", "service", "task"],
+    "title": "Account added to an administrators group by command",
+    "pattern": "\\bnet1?(\\.exe)?\\s+(localgroup|group)\\s+[\"']?[^/]*admin[^/]*/add",
+    "benign": "Support work and computer setup scripts."
+  },
+  {
+    "id": "user-added-by-command", "severity": "Medium", "technique": "T1136.001", "scope": ["command", "service", "task"],
+    "title": "Account created by command",
+    "pattern": "\\bnet1?(\\.exe)?\\s+user\\s+[^/]+.*/add",
+    "benign": "Support work and computer setup scripts."
+  },
+  {
+    "id": "remote-execution-tool", "severity": "Medium", "technique": "T1569.002", "scope": ["command", "service"],
+    "title": "Remote execution tool (PsExec family)",
+    "pattern": "\\b(psexec(64)?|psexesvc|paexec|csexec|remcomsvc)\\b",
+    "benign": "Administrators use PsExec. Confirm who and from where."
+  },
+  {
+    "id": "wmi-remote-process", "severity": "High", "technique": "T1047", "scope": ["command", "service", "task"],
+    "title": "Program started on another computer through WMI",
+    "pattern": "wmic(\\.exe)?\\s.{0,80}/node:.{0,120}process\\s+call\\s+create",
+    "benign": "Older inventory and administration scripts."
+  },
+  {
+    "id": "remote-access-tool", "severity": "Medium", "technique": "T1219", "scope": ["service"],
+    "title": "Remote access software installed as a service",
+    "pattern": "anydesk|teamviewer|screenconnect|connectwise|ateraagent|splashtop|rustdesk|\\bngrok\\b|meshagent|supremo",
+    "benign": "Normal if your support team uses this product. Attackers use the same tools."
+  },
+  {
+    "id": "service-shell", "severity": "High", "technique": "T1543.003", "scope": ["service"],
+    "title": "Service that runs a command shell",
+    "pattern": "%comspec%|\\bcmd(\\.exe)?[\"']?\\s+/[cqr]\\b|\\b(powershell|pwsh)(\\.exe)?\\b",
+    "benign": "A few monitoring products do this."
+  },
+  {
+    "id": "user-writable-path", "severity": "Medium", "technique": "T1543.003", "scope": ["service", "task"],
+    "title": "Service or task running a file from a folder any user can write to",
+    "pattern": "\\\\(temp|appdata|users\\\\public|perflogs|\\$recycle\\.bin)\\\\|%(temp|tmp|appdata|localappdata|public)%",
+    "benign": "Software updaters of programs installed for one user (browsers, chat apps)."
+  },
+  {
+    "id": "admin-share-service", "severity": "High", "technique": "T1021.002", "scope": ["service"],
+    "title": "Service started from a network share",
+    "pattern": "\\\\\\\\[^\\\\]+\\\\(admin|c|ipc)\\$",
+    "benign": "Remote software deployment."
+  }
+]
