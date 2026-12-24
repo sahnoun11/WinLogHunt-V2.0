@@ -1,3 +1,5 @@
+![WinLogHunt v2.0: Windows event log analysis, by Oussama Sahnoun](docs/banner.webp)
+
 # WinLogHunt V2.0
 
 **Finds signs of an attack in Windows event logs, and tells you what it could not check.**
